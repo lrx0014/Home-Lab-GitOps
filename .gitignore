@@ -1,0 +1,11 @@
+# Local-only secret manifests and overrides
+secrets/*.yaml
+secrets/*.yml
+secrets/**/*.yaml
+secrets/**/*.yml
+
+# Optional local Helm value overrides
+gitops/values/**/*.local.yaml
+
+# Local unified config
+gitops/config/homelab-config.yaml
