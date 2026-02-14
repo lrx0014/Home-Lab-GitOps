@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: upsnap
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: upsnap-data
+  namespace: upsnap
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: upsnap
+  namespace: upsnap
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: upsnap
+  template:
+    metadata:
+      labels:
+        app: upsnap
+    spec:
+      containers:
+        - name: upsnap
+          image: ghcr.io/seriousm4x/upsnap:5
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8090
+          env:
+            - name: UPSNAP_HTTP_LISTEN
+              value: "0.0.0.0:8090"
+            - name: TZ
+              value: "Europe/Luxembourg"
+          volumeMounts:
+            - name: data
+              mountPath: /app/pb_data
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8090
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: upsnap-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: upsnap
+  namespace: upsnap
+spec:
+  type: ClusterIP
+  selector:
+    app: upsnap
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8090
+

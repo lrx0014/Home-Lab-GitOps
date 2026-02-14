@@ -1,0 +1,66 @@
+git:
+  repoURL: https://github.com/your-user/Home-Lab-GitOps.git
+  targetRevision: main
+
+cluster:
+  contactEmail: admin@example.com
+
+certManager:
+  issuerName: letsencrypt
+
+domain:
+  base: example.com
+  hosts:
+    argocd: argo.example.com
+    dashboard: dashboard.example.com
+    keycloak: key.example.com
+    logging: logging.example.com
+    alertmanager: alertmanager.example.com
+    grafana: grafana.example.com
+    longhorn: storage.example.com
+    upsnap: upsnap.example.com
+    wordpress: example.com
+
+  tlsSecrets:
+    argocd: argocd-tls
+    dashboard: kubernetes-dashboard-tls
+    keycloak: keycloak-tls
+    logging: logging-tls
+    alertmanager: alertmanager-example.com-tls
+    grafana: grafana-example.com-tls
+    longhorn: keycloak-tls
+    upsnap: upsnap-tls
+    oauth2Proxy: dashboard-auth-tls
+
+storage:
+  className: longhorn
+
+helm:
+  chartVersions:
+    dashboard: "*"
+    oauth2Proxy: "*"
+    prometheus: "*"
+    wordpress: "*"
+    fluentBit: "*"
+    longhorn: "1.10.1"
+
+oauth2Proxy:
+  oidcRealmPath: /realms/kubernetes
+  existingSecret: oauth2-proxy-secret
+
+wordpress:
+  adminEmail: admin@example.com
+  smtpUser: REPLACE_ME
+  existingAdminSecret: wp-admin
+  existingSmtpSecret: wp-smtp
+  existingDbSecret: wordpress-db-auth
+
+credentials:
+  fluentbit:
+    esPassword: REPLACE_ME
+  apmAgent:
+    elasticPassword: REPLACE_ME
+    sourceMappingApiKey: REPLACE_ME
+    agentConfigApiKey: REPLACE_ME
+    uninstallTokenHash: REPLACE_ME
+    signingKey: REPLACE_ME

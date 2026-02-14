@@ -1,0 +1,37 @@
+---
+config:
+  existingSecret: oauth2-proxy-secret
+extraArgs:
+  provider: oidc
+  oidc-issuer-url: https://key.example.com/realms/kubernetes
+  redirect-url: https://dashboard.example.com/oauth2/callback
+  upstream: https://kubernetes-dashboard-kong-proxy.kubernetes-dashboard.svc.cluster.local:443
+  ssl-upstream-insecure-skip-verify: true
+  http-address: 0.0.0.0:4180
+  email-domain: "*"
+  pass-authorization-header: true
+  pass-access-token: true
+  set-authorization-header: true
+  set-xauthrequest: true
+  pass-user-headers: true
+  skip-jwt-bearer-tokens: true
+  extra-jwt-issuers: https://key.example.com/realms/kubernetes=kubernetes-dashboard
+  skip-auth-route: GET=/api/v1/.*
+  cookie-refresh: 1m
+  cookie-expire: 30m
+  skip-provider-button: true
+  scope: openid email profile groups
+  oidc-groups-claim: groups
+  insecure-oidc-allow-unverified-email: true
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+  hosts:
+  - dashboard.example.com
+  tls:
+  - secretName: dashboard-auth-tls
+    hosts:
+    - dashboard.example.com

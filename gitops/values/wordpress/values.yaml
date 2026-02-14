@@ -1,0 +1,54 @@
+---
+global:
+  storageClass: longhorn
+replicaCount: 1
+wordpressUsername: admin
+wordpressEmail: admin@example.com
+existingSecret: wp-admin
+smtpHost: mail-eu.smtp2go.com
+smtpPort: 587
+smtpUser: REPLACE_ME
+smtpPassword: ''
+smtpProtocol: tls
+existingSmtpSecret: wp-smtp
+existingSmtpSecretUserKey: smtp-user
+existingSmtpSecretPasswordKey: smtp-password
+wordpressScheme: https
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: longhorn
+  accessModes:
+  - ReadWriteOnce
+service:
+  type: ClusterIP
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  hostname: example.com
+  path: "/"
+  pathType: Prefix
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: 'true'
+resourcesPreset: medium
+mariadb:
+  enabled: true
+  auth:
+    database: bitnami_wordpress
+    username: bn_wordpress
+    existingSecret: wordpress-db-auth
+    secretKeys:
+      userPasswordKey: mariadb-password
+      rootPasswordKey: mariadb-root-password
+  primary:
+    persistence:
+      enabled: true
+      storageClass: longhorn
+      size: 10Gi
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: false

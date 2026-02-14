@@ -1,0 +1,12 @@
+# dashboard-values.yaml
+extraArgs:
+  - --enable-skip-login
+  - --disable-settings-authorizer
+  - --enable-insecure-login
+  - --namespace=kubernetes-dashboard
+
+service:
+  externalPort: 443
+
+ingress:
+  enabled: false  # OAuth2 proxy handles ingress
